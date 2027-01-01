@@ -2232,7 +2232,7 @@ function frame(now){
     animateCar(P.m,P.x,P.z,P.h,P.fwd,P.steer,P.roll,P.pitch,dt,P.braking);
     updateRemotes(dt);
     if(G.race&&G.state==='drive'){const t=raceTargetPos();gate.visible=!!t&&!G.race.finished;if(t){gate.position.set(t.x,groundH(t.x,t.z),t.z);gate.rotation.y=t.h}}
-    focus.set(P.x,0,P.z);if(CHAR.mode==='car')updateCamera(dt);CHAR.update(dt);POLICE.update(dt);WANTED.update(dt);ARREST.update(dt);BANK.update(dt);HOUSE.update();updateEnv(dt,focus);
+    focus.set(P.x,0,P.z);if(CHAR.mode==='car'&&G.state!=='heli')updateCamera(dt);CHAR.update(dt);POLICE.update(dt);WANTED.update(dt);ARREST.update(dt);BANK.update(dt);HOUSE.update();updateEnv(dt,focus);
     const hl=G.head;hl.intensity=G.car.headOn?clamp(.4+ENV.night*1.6+ENV.fog,0,2):0;const fx=Math.sin(P.h),fz=Math.cos(P.h),y=P.m.group.position.y;
     hl.position.set(P.x+fx*2,y+1,P.z+fz*2);hl.target.position.set(P.x+fx*16,y,P.z+fz*16);
   }
