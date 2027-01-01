@@ -1401,7 +1401,9 @@ const HELI=(()=>{
  function update(dt){if(!H.group)return;H.main.rotation.y+=dt*(H.active?32:0);H.tail.rotation.x+=dt*(H.active?38:0);if(H.board){const b=H.board;b.t+=dt;const f=Math.min(1,b.t/1.65),e=f*f*(3-2*f),seat=new THREE.Vector3(H.group.position.x-.35,H.group.position.y+.35,H.group.position.z+.25);H.door.rotation.y=-1.18*Math.min(1,b.t/.48);b.root.position.lerpVectors(b.start,seat,e);b.root.rotation.y=H.yaw+Math.PI/2;if(b.t>1.65){b.root.visible=false;H.door.rotation.y=0;H.board=null;enter()}return;}const foot=CHAR.position&&CHAR.position();const near=!H.active&&G.state==='drive'&&CHAR.mode==='foot'&&foot&&Math.hypot(foot.x-H.group.position.x,foot.z-H.group.position.z)<11;if(H.boardBtn)H.boardBtn.style.display=near?'block':'none';if(!H.active){if(H.speedEl)H.speedEl.style.display='none';return;}if(H.speedEl){H.speedEl.style.display='block';H.speedEl.innerHTML=Math.round(Math.hypot(H.fwd,H.v)*3.6)+' <small style=\"font-size:11px;color:#d9d9d2\">KM/H</small>';}
   const k=H.keys;
   H.v=lerp(H.v,k.up?5.5:k.down?-4.5:0,Math.min(1,dt*1.8));
-  H.y+=H.v*dt;const floor=groundH(H.group.position.x,H.group.position.z)+.15;
+  H.y+=H.v*dt;
+  /* Keep the helicopter's landing gear above the actual road/ground surface. */
+  const floor=surfH(H.group.position.x,H.group.position.z)+1.12;
   H.y=Math.max(floor,H.y);if(H.y<=floor&&H.v<0)H.v=0;
   H.yaw+=((k.right?1:0)-(k.left?1:0))*dt*1.25;
   H.fwd=lerp(H.fwd,k.forward?9:k.back?-5:0,Math.min(1,dt*1.4));
