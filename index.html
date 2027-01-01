@@ -621,9 +621,17 @@ function makeEnvMap(top,hor,night){
   const rt=ENV.pmrem.fromEquirectangular(t);t.dispose();if(ENV.rt)ENV.rt.dispose();ENV.rt=rt;scene.environment=rt.texture}
 const C=h=>new THREE.Color(h);
 function updateEnv(dt,focus){
-  const s=SAVE.set;
-  if(s.time==='cycle')ENV.hour=(ENV.hour+dt*24/480)%24;else ENV.hour={day:12,sunset:18.2,night:23}[s.time];
-  if(s.wx==='auto'){ENV.wxT-=dt;if(ENV.wxT<=0){const r=Math.random();ENV.wx=r<.6?'clear':r<.85?'rain':'fog';ENV.wxT=60+Math.random()*60;if(ENV.wx!=='clear')toast(ENV.wx==='rain'?'Rain is coming — less grip':'Fog rolling in')}}else ENV.wx=s.wx;
+  const s=SAVE.set,shared=NET.code&&NET.kind==='ws'&&NET.sharedEnv;
+  if(shared){
+    if(NET.isHost){
+      if(s.time==='cycle')ENV.hour=(ENV.hour+dt*24/480)%24;else ENV.hour={day:12,sunset:18.2,night:23}[s.time];
+      if(s.wx==='auto'){ENV.wxT-=dt;if(ENV.wxT<=0){const r=Math.random();ENV.wx=r<.6?'clear':r<.85?'rain':'fog';ENV.wxT=60+Math.random()*60;if(ENV.wx!=='clear')toast(ENV.wx==='rain'?'Rain is coming — less grip':'Fog rolling in')}}
+      else ENV.wx=s.wx;
+    }else{ENV.hour=NET.sharedEnv.hour;ENV.wx=NET.sharedEnv.weather}
+  }else{
+    if(s.time==='cycle')ENV.hour=(ENV.hour+dt*24/480)%24;else ENV.hour={day:12,sunset:18.2,night:23}[s.time];
+    if(s.wx==='auto'){ENV.wxT-=dt;if(ENV.wxT<=0){const r=Math.random();ENV.wx=r<.6?'clear':r<.85?'rain':'fog';ENV.wxT=60+Math.random()*60;if(ENV.wx!=='clear')toast(ENV.wx==='rain'?'Rain is coming — less grip':'Fog rolling in')}}else ENV.wx=s.wx;
+  }
   ENV.rain=clamp(ENV.rain+(ENV.wx==='rain'?dt:-dt)*.35,0,1);ENV.fog=clamp(ENV.fog+(ENV.wx==='fog'?dt:-dt)*.3,0,1);
   const elev=Math.sin((ENV.hour-6)/12*Math.PI),day=clamp(elev*2.5+.3,0,1),dusk=clamp(1-Math.abs(elev)*3.2,0,1);ENV.night=1-day;
   const top=C(0x04060f).lerp(C(0x3f7fd0),day).lerp(C(0x45407a),dusk*.6);
@@ -1338,7 +1346,7 @@ function resetCar(){const P=G.player,r=G.race;let p;
    - self-hosted copy: peer-to-peer WebRTC (PeerJS), host relays            */
 const NET={code:null,isHost:false,others:new Map(),me:{},kind:null,room:null,peer:null,conns:[],host:null,lastSend:0,seenRace:null,raceId:null,joinedAt:0,
   inClaude:!!(window.claude&&window.claude.use),
-  isPublic:true,ws:null,
+  isPublic:true,ws:null,sharedEnv:null,lastEnvSend:0,
   serverURL(){const custom=(SAVE.server||'').trim().replace(/\/+$/,'');if(custom)return custom.replace(/^http/,'ws').replace(/^(?!wss?:)/,'wss://')+'/ws';
     return window.RRD_SERVER_BUILD&&!this.inClaude?(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws':null},
   open(url){return new Promise((res,rej)=>{let ws;try{ws=new WebSocket(url)}catch(e){return rej(new Error('Bad server address.'))}
@@ -1348,9 +1356,9 @@ const NET={code:null,isHost:false,others:new Map(),me:{},kind:null,room:null,pee
     return new Promise(res=>{const to=setTimeout(()=>{ws.close();res([])},5000);ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(d.t==='rooms'){clearTimeout(to);ws.close();res(d.rooms.slice(0,30))}};ws.send('{"t":"list"}')})},
   async joinServer(code,create){const ws=this.ws=await this.open(this.serverURL());this.kind='ws';
     await new Promise((res,rej)=>{ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}
-        if(d.t==='joined'){this.myId=d.id;this.isHost=d.host===d.id;res()}
+        if(d.t==='joined'){this.myId=d.id;this.isHost=d.host===d.id;if(d.env)this.applySharedEnv(d.env);res()}
         else if(d.t==='error')rej(new Error(d.msg))
-        else if(d.t==='peers'){const now=Date.now(),was=this.isHost;this.isHost=d.host===this.myId;const seen=new Set();
+        else if(d.t==='peers'){const now=Date.now(),was=this.isHost;this.isHost=d.host===this.myId;if(d.env)this.applySharedEnv(d.env);const seen=new Set();
           for(const [k,s] of Object.entries(d.all)){if(k===this.myId)continue;seen.add(k);const o=this.clean(s,now);o.host=k===d.host;this.others.set(k,o)}
           for(const k of[...this.others.keys()])if(!seen.has(k))this.others.delete(k);
           if(G.screen==='multi'&&(this.others.size!==this.shown||was!==this.isHost)){this.shown=this.others.size;lobby()}}};
@@ -1391,6 +1399,8 @@ const NET={code:null,isHost:false,others:new Map(),me:{},kind:null,room:null,pee
     return{n:String(s.n||'Player').slice(0,14),car:clamp(num(s.car)|0,0,CARS.length-1),col:num(s.col)&0xffffff,x:num(s.x),z:num(s.z),h:num(s.h),v:num(s.v),prog:num(s.prog),
       fin:typeof s.fin==='number'?s.fin:null,fr:String(s.fr||'').slice(0,12),ind:[-1,1,2].includes(s.ind)?s.ind:0,rv:!!s.rv,br:!!s.br,hl:!!s.hl,host:!!s.host,at,
       race:s.race&&ROUTES[s.race.route]?{id:String(s.race.id),route:s.race.route,laps:clamp(s.race.laps|0,1,5),order:Array.isArray(s.race.order)?s.race.order.slice(0,8).map(String):[]}:null}},
+  applySharedEnv(e){if(!e||typeof e!=='object')return;this.sharedEnv={time:['cycle','day','sunset','night'].includes(e.time)?e.time:'cycle',wx:['auto','clear','rain','fog'].includes(e.wx)?e.wx:'auto',weather:['clear','rain','fog'].includes(e.weather)?e.weather:'clear',hour:typeof e.hour==='number'?((e.hour%24)+24)%24:10};SAVE.set.time=this.sharedEnv.time;SAVE.set.wx=this.sharedEnv.wx;ENV.hour=this.sharedEnv.hour;ENV.wx=this.sharedEnv.weather;ENV.wxT=60;},
+  publishEnv(){if(!this.code||this.kind!=='ws'||!this.ws||this.ws.readyState!==1)return;this.ws.send(JSON.stringify({t:'env',env:{time:SAVE.set.time,wx:SAVE.set.wx,weather:ENV.wx,hour:ENV.hour}}))},
   readRoom(){if(!this.room)return;const now=Date.now(),seen=new Set();
     for(const p of this.room.peers()){if(p.sameTab){this.myId=p.peer;continue}const s=p.presence;if(!s||s.rm!==this.code)continue;seen.add(p.peer);this.others.set(p.peer,this.clean(s,p.updatedAt||now))}
     for(const k of[...this.others.keys()])if(!seen.has(k))this.others.delete(k);
@@ -1403,7 +1413,7 @@ const NET={code:null,isHost:false,others:new Map(),me:{},kind:null,room:null,pee
       prog:r&&r.cfg.mp?r.total:0,fin:null,fr:r&&r.cfg.mp?r.cfg.raceId:'',host:this.isHost,race:null},this.me);
     if(G.state==='menu'){state.x=5000;state.z=5000}
     state.ind=G.ind;state.rv=P.gear<0?1:0;state.br=P.braking?1:0;state.hl=G.car.headOn?1:0;
-    if(this.kind==='ws'){if(this.ws.readyState===1)this.ws.send(JSON.stringify({t:'s',s:state}))}
+    if(this.kind==='ws'){if(this.ws.readyState===1){this.ws.send(JSON.stringify({t:'s',s:state}));if(this.isHost&&now-this.lastEnvSend>250){this.lastEnvSend=now;this.publishEnv()}}}
     else if(this.kind==='claude')this.room.presence(state).catch(()=>{});
     else if(this.kind==='peer'){
       if(this.isHost){const all={[this.peer.id]:state};for(const [k,s] of this.others)all[k]=s;for(const c of this.conns)if(c.open)c.send({all})}
@@ -1422,7 +1432,7 @@ const NET={code:null,isHost:false,others:new Map(),me:{},kind:null,room:null,pee
     if(this.unsub)this.unsub();this.unsub=null;
     if(this.room){this.room.presence({rm:null,x:null,z:null,race:null}).catch(()=>{});this.room=null}
     if(this.peer){try{this.peer.destroy()}catch(e){}this.peer=null}
-    this.conns=[];this.host=null;this.code=null;this.kind=null;this.others.clear();
+    this.conns=[];this.host=null;this.code=null;this.kind=null;this.sharedEnv=null;this.lastEnvSend=0;this.others.clear();
     for(const m of remotes.values())drop(m.model.group);remotes.clear()}
 };
 function loadPeerJS(){return window.Peer?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';s.onload=res;s.onerror=()=>rej(new Error('Could not load the networking library.'));document.head.appendChild(s)})}
@@ -1684,7 +1694,7 @@ function initUI(){
     if(G.race){toast('Travel is disabled during a race');return}
     const c=$('bigc'),x=e.offsetX*c.width/c.offsetWidth/.8/MAPS-1300,z=e.offsetY*c.height/c.offsetHeight/.8/MAPS-900,p=nearestRoad(x,z);G.player.place(p.x,p.z,p.h);G.camSnap=true;G.mapFrom='drive';closeMap()};
   const sv=()=>{const s=SAVE.set,oq=s.q+s.sh;s.q=$('sQ').value;s.sh=$('sSh').value;s.far=$('sFar').value;s.cap=$('sCap').value;s.time=$('sTime').value;s.wx=$('sWx').value;s.steer=$('sSteer').value;s.gear=$('sGear').value;s.vol=+$('sVol').value;s.eng=+$('sEng').value;s.fx=+$('sFx').value;s.rot=$('sRot').checked;s.fps=$('sFps').checked;
-    SND.init();SND.volumes();save();layoutControls();applyQuality();ENV.envKey=null};
+    SND.init();SND.volumes();save();layoutControls();applyQuality();ENV.envKey=null;if(NET.code)NET.publishEnv()};
   for(const id of['sSh','sFar','sCap','sQ','sTime','sWx','sSteer','sGear','sVol','sEng','sFx','sRot','sFps'])$(id).addEventListener('input',sv);
   $('sServer').addEventListener('input',()=>{SAVE.server=$('sServer').value.trim();save()});
   $('sBack').onclick=()=>{if(settingsFrom==='pause'){showScreen('pause')}else goMenu()};
