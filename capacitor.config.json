@@ -1,0 +1,10 @@
+{
+  "appId": "com.mcitydrive.game",
+  "appName": "M CITY DRIVE",
+  "webDir": "www",
+  "server": {
+    "url": "https://m-city-drive.onrender.com",
+    "cleartext": false,
+    "androidScheme": "https"
+  }
+}
