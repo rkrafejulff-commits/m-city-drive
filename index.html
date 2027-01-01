@@ -389,7 +389,7 @@ function instanced(geo,mat,list,cast){const im=new THREE.InstancedMesh(geo,mat,M
 
 const nightEmissive=[]; // materials that glow after dark
 const lampList=[],treeList=[],pineList=[];
-const ZONES=[{type:'heli',x:80,z:80,n:'Helipad'},{type:'garage',x:50,z:50,n:'Downtown Garage'},{type:'garage',x:-350,z:350,n:'West Garage'},
+const ZONES=[{type:'heli',x:805,z:480,n:'Helipad'},{type:'garage',x:50,z:50,n:'Downtown Garage'},{type:'garage',x:-350,z:350,n:'West Garage'},
   {type:'gas',x:-250,z:-150,n:'Gas Station'},{type:'gas',x:250,z:250,n:'Gas Station'},{type:'gas',x:730,z:50,n:'Speedway Fuel'},{type:'gas',x:-750,z:0,n:'Country Fuel'}];
 const PED_BLOCKS=[];
 let signTex=(text,bg,fg)=>canvasTex(512,96,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font='bold italic 60px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2)},false);
@@ -1355,7 +1355,7 @@ function updateDriving(dt){
   st.km+=km;if(ENV.night>.6)st.night+=km;if(ENV.rain>.5)st.rain+=km;st.top=Math.max(st.top,sp*3.6);
   if(G.mode==='free'){SAVE.fuel=Math.max(0,SAVE.fuel-km*.06);
     if(P.slip>.35&&sp>12){G.combo=(G.combo||0)+sp*P.slip*dt*14;G.comboT=1}else if(G.combo){G.comboT-=dt;if(G.comboT<=0){const c=Math.round(G.combo);st.drift=Math.max(st.drift,c);if(c>400){const pay=Math.round(c/10);SAVE.money+=pay;toast('Drift '+c+'  +'+fmtM(pay))}G.combo=0}}}
-  const z=G.mode==='free'?ZONES.find(q=>Math.hypot(P.x-q.x,P.z-q.z)<18):null;
+  const z=G.mode==='free'?ZONES.find(q=>Math.hypot(P.x-q.x,P.z-q.z)<(q.type==='heli'?30:18)):null;
   G.zone=z;const b=$('action');
   if(z&&sp<9){b.style.display='block';b.textContent=z.type==='heli'?'Enter Helicopter':z.type==='garage'?'Enter '+z.n:SAVE.fuel>.99?((SAVE.dirt||0)>.05?'Wash car (free)':'Tank is full'):'Refuel & wash '+fmtM(Math.ceil((1-SAVE.fuel)*200))}else b.style.display='none';
 }
@@ -1367,7 +1367,7 @@ const HELI=(()=>{
  function ball(rx,ry,rz,m,x,y,z,parent){const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),m);o.scale.set(rx,ry,rz);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
  function cyl(r,h,m,x,y,z,parent,rot){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),m);o.position.set(x,y,z);if(rot)o.rotation.set(...rot);parent.add(o);return o}
  function init(){
-  const x=700,z=464.5,ground=groundH(x,z)||0;H.y=ground;
+  const x=805,z=480,ground=groundH(x,z)||0;H.y=ground;
   const pad=new THREE.Group();pad.position.set(x,ground+.025,z);scene.add(pad);H.pad=pad;
   const slab=new THREE.Mesh(new THREE.CircleGeometry(9,48),new THREE.MeshStandardMaterial({color:0x343c45,roughness:.9}));slab.rotation.x=-Math.PI/2;pad.add(slab);
   const ring=new THREE.Mesh(new THREE.RingGeometry(7.6,7.9,48),new THREE.MeshBasicMaterial({color:0xffd43b,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;pad.add(ring);
@@ -1383,8 +1383,8 @@ const HELI=(()=>{
   for(let i=0;i<4;i++){const b=box(.24,.045,5.3,metal,0,0,0,H.main);b.rotation.y=i*Math.PI/2}
   H.tail=new THREE.Group();H.tail.position.set(.25,.25,-5.45);g.add(H.tail);cyl(.12,.18,metal,0,0,0,H.tail,[Math.PI/2,0,0]);
   for(let i=0;i<4;i++){const b=box(.12,.85,.06,yellow,0,0,0,H.tail);b.rotation.z=i*Math.PI/2}
-  const mk=(txt,css,key)=>{const b=document.createElement('button');b.textContent=txt;b.style.cssText='position:fixed;z-index:30;display:none;'+css+';padding:13px 17px;border:1px solid #ffffff66;border-radius:14px;background:#111d;color:white;font-weight:800;touch-action:none';b.onpointerdown=e=>{e.preventDefault();H.keys[key]=true;b.setPointerCapture(e.pointerId)};const up=()=>H.keys[key]=false;b.onpointerup=up;b.onpointercancel=up;document.body.appendChild(b);H.buttons.push(b);return b};
-  mk('▲ UP','right:22px;bottom:145px','up');mk('▼ DOWN','right:22px;bottom:78px','down');mk('◀ LEFT','left:22px;bottom:78px','left');mk('▶ RIGHT','left:112px;bottom:78px','right');mk('FORWARD','left:22px;bottom:145px','forward');mk('BACK','left:112px;bottom:145px','back');
+  const mk=(txt,css,key)=>{const b=document.createElement('button');b.textContent=txt;b.style.cssText='position:fixed;z-index:30;display:none;'+css+';padding:13px 17px;border:1px solid #ffffff66;border-radius:14px;background:#111d;color:white;font-weight:800;touch-action:none';b.onpointerdown=e=>{e.preventDefault();H.keys[key]=true;b.setPointerCapture(e.pointerId)};const up=()=>H.keys[key]=false;b.onpointerup=up;b.onpointercancel=up;document.getElementById('app').appendChild(b);H.buttons.push(b);return b};
+  mk('UP','right:22px;bottom:145px;min-width:86px','up');mk('DOWN','right:22px;bottom:70px;min-width:86px','down');mk('LEFT','left:22px;bottom:70px;min-width:86px','left');mk('RIGHT','left:118px;bottom:70px;min-width:86px','right');mk('FORWARD','left:22px;bottom:145px;min-width:86px','forward');mk('BACK','left:118px;bottom:145px;min-width:86px','back');
   const exit=mk('EXIT HELICOPTER','left:50%;top:70px;transform:translateX(-50%)','');exit.onpointerdown=e=>{e.preventDefault();H.leave()};
   addEventListener('keydown',e=>{if(!H.active)return;const m={Space:'up',ShiftLeft:'down',ShiftRight:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'forward',KeyW:'forward',ArrowDown:'back',KeyS:'back'};if(m[e.code]){H.keys[m[e.code]]=true;e.preventDefault()}if(e.code==='Escape')H.leave()});
   addEventListener('keyup',e=>{const m={Space:'up',ShiftLeft:'down',ShiftRight:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'forward',KeyW:'forward',ArrowDown:'back',KeyS:'back'};if(m[e.code])H.keys[m[e.code]]=false});
