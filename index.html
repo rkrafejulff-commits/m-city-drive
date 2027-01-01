@@ -272,7 +272,7 @@ const upCost=(car,lv)=>Math.round((1500+car.price*.06)*(lv+1));
 /* save */
 const SKEY='rafi_real_drive_v1';
 const DEF={money:5000,car:0,owned:[0],cfg:{},stars:{},best:{},ach:{},stats:{km:0,wins:0,races:0,drift:0,top:0,night:0,rain:0,mp:0},name:'',fuel:1,dirt:0,server:'',
-  set:{q:'med',sh:'auto',far:'0',cap:'60',time:'cycle',wx:'auto',steer:'wheel',gear:'auto',vol:.8,eng:.7,fx:.8,rot:true,fps:false}};
+  set:{q:'low',sh:'0',far:'0',cap:'30',time:'cycle',wx:'auto',steer:'wheel',gear:'auto',vol:.8,eng:.7,fx:.8,rot:true,fps:false}};
 let SAVE=JSON.parse(JSON.stringify(DEF));
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SKEY));if(s){Object.assign(SAVE,s);SAVE.set=Object.assign({},DEF.set,s.set);SAVE.stats=Object.assign({},DEF.stats,s.stats)}}catch(e){}}
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}}
@@ -1741,10 +1741,10 @@ function nextCam(){G.cam=(G.cam+1)%CAMS.length;G.camSnap=true;toast(CAMS[G.cam]+
 let settingsFrom='menu';
 function openSettings(from){settingsFrom=from;const s=SAVE.set;$('sQ').value=s.q;$('sSh').value=s.sh;$('sFar').value=s.far;$('sCap').value=s.cap;$('sTime').value=s.time;$('sWx').value=s.wx;$('sSteer').value=s.steer;$('sGear').value=s.gear;$('sVol').value=s.vol;$('sEng').value=s.eng;$('sFx').value=s.fx;$('sRot').checked=s.rot;$('sFps').checked=s.fps;$('sServer').value=SAVE.server||'';showScreen('settings')}
 function applyQuality(){const q=SAVE.set.q,dpr=window.devicePixelRatio||1;
-  G.baseRatio=q==='low'?Math.min(dpr,1)*.8:q==='med'?Math.min(dpr,1.35):Math.min(dpr,q==='ultra'?2.5:2);G.ratio=G.baseRatio;
+  G.baseRatio=q==='low'?Math.min(dpr,1)*.7:q==='med'?Math.min(dpr,1.15):Math.min(dpr,q==='ultra'?2:1.5);G.ratio=G.baseRatio;
   const sh=SAVE.set.sh==='auto'?{low:0,med:1024,high:2048,ultra:3072}[q]:+SAVE.set.sh;renderer.shadowMap.enabled=sun.castShadow=sh>0;const sz=sh||1024;sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
   scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});
-  setTrafficCount(q==='low'?8:q==='med'?16:q==='high'?26:34);PEDS.count=q==='low'?20:q==='med'?50:90;VEG.quality(q);ENV.rainCount=q==='low'?600:q==='med'?1400:2400;resize()}
+  setTrafficCount(q==='low'?5:q==='med'?10:q==='high'?18:24);PEDS.count=q==='low'?10:q==='med'?25:45;VEG.quality(q);ENV.rainCount=q==='low'?250:q==='med'?700:1200;resize()}
 function resize(){
   const W=innerWidth,H=innerHeight,app=$('app'),rot=H>W&&SAVE.set.rot;
   const w=rot?H:W,h=rot?W:H;
