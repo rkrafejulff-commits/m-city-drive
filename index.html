@@ -277,6 +277,8 @@ let SAVE=JSON.parse(JSON.stringify(DEF));
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SKEY));if(s){Object.assign(SAVE,s);SAVE.set=Object.assign({},DEF.set,s.set);SAVE.stats=Object.assign({},DEF.stats,s.stats)}}catch(e){}}
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}}
 loadSave();
+/* Android phones start with lighter graphics to avoid frame drops. */
+if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&SAVE.set.q==='med'){SAVE.set.q='low';SAVE.set.sh='0';SAVE.set.cap='30';save()}
 function carCfg(id){if(!SAVE.cfg[id])SAVE.cfg[id]={paint:CARS[id].color,finish:'metallic',wheel:id%3,rim:RIMS[0],spoiler:CARS[id].body==='hyper'?2:0,engine:0,brakes:0,tires:0,nitro:0};return SAVE.cfg[id]}
 function carSpec(id,cfg){const c=CARS[id];cfg=cfg||carCfg(id);return{
   top:c.top/3.6*(1+.045*cfg.engine),acc:c.acc*(1+.09*cfg.engine),grip:c.grip*(1+.07*cfg.tires),brake:c.brake*(1+.1*cfg.brakes),nitro:cfg.nitro,cyl:c.cyl}}
