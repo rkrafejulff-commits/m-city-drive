@@ -1355,22 +1355,24 @@ function updateDriving(dt){
   st.km+=km;if(ENV.night>.6)st.night+=km;if(ENV.rain>.5)st.rain+=km;st.top=Math.max(st.top,sp*3.6);
   if(G.mode==='free'){SAVE.fuel=Math.max(0,SAVE.fuel-km*.06);
     if(P.slip>.35&&sp>12){G.combo=(G.combo||0)+sp*P.slip*dt*14;G.comboT=1}else if(G.combo){G.comboT-=dt;if(G.comboT<=0){const c=Math.round(G.combo);st.drift=Math.max(st.drift,c);if(c>400){const pay=Math.round(c/10);SAVE.money+=pay;toast('Drift '+c+'  +'+fmtM(pay))}G.combo=0}}}
-  const z=G.mode==='free'?ZONES.find(q=>Math.hypot(P.x-q.x,P.z-q.z)<12):null;
+  const z=G.mode==='free'?ZONES.find(q=>Math.hypot(P.x-q.x,P.z-q.z)<18):null;
   G.zone=z;const b=$('action');
   if(z&&sp<9){b.style.display='block';b.textContent=z.type==='heli'?'Enter Helicopter':z.type==='garage'?'Enter '+z.n:SAVE.fuel>.99?((SAVE.dirt||0)>.05?'Wash car (free)':'Tank is full'):'Refuel & wash '+fmtM(Math.ceil((1-SAVE.fuel)*200))}else b.style.display='none';
 }
 /* ===== helicopter: parked at the marked city helipad ===== */
 const HELI=(()=>{
- const H={group:null,main:null,tail:null,active:false,y:0,v:0,yaw:0,pitch:0,roll:0,throttle:0,keys:{},pad:null,buttons:[]};
+ const H={group:null,main:null,tail:null,active:false,y:0,v:0,fwd:0,yaw:0,pitch:0,roll:0,throttle:0,keys:{},pad:null,buttons:[]};
  const mat=(c,metal=.25)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:.42});
  function box(w,h,d,m,x,y,z,parent){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
  function ball(rx,ry,rz,m,x,y,z,parent){const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),m);o.scale.set(rx,ry,rz);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
  function cyl(r,h,m,x,y,z,parent,rot){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),m);o.position.set(x,y,z);if(rot)o.rotation.set(...rot);parent.add(o);return o}
  function init(){
-  const x=80,z=80,ground=groundH(x,z)||0;H.y=ground;
+  const x=700,z=464.5,ground=groundH(x,z)||0;H.y=ground;
   const pad=new THREE.Group();pad.position.set(x,ground+.025,z);scene.add(pad);H.pad=pad;
   const slab=new THREE.Mesh(new THREE.CircleGeometry(9,48),new THREE.MeshStandardMaterial({color:0x343c45,roughness:.9}));slab.rotation.x=-Math.PI/2;pad.add(slab);
   const ring=new THREE.Mesh(new THREE.RingGeometry(7.6,7.9,48),new THREE.MeshBasicMaterial({color:0xffd43b,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;pad.add(ring);
+  const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,8,10),new THREE.MeshBasicMaterial({color:0xffd43b}));beacon.position.set(0,4,0);pad.add(beacon);
+  const lamp=new THREE.PointLight(0xffd43b,2,35);lamp.position.set(0,7,0);pad.add(lamp);
   box(5,.035,.28,mat(0xffd43b,0),0,.06,0,pad);box(.28,.035,5,mat(0xffd43b,0),0,.06,0,pad);
   const g=new THREE.Group();g.position.set(x,ground+.15,z);scene.add(g);H.group=g;
   const body=mat(0x17212b),glass=mat(0x2474a4,.1),metal=mat(0x737d86,.8),yellow=mat(0xffd21c,.25);
@@ -1387,12 +1389,19 @@ const HELI=(()=>{
   addEventListener('keydown',e=>{if(!H.active)return;const m={Space:'up',ShiftLeft:'down',ShiftRight:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'forward',KeyW:'forward',ArrowDown:'back',KeyS:'back'};if(m[e.code]){H.keys[m[e.code]]=true;e.preventDefault()}if(e.code==='Escape')H.leave()});
   addEventListener('keyup',e=>{const m={Space:'up',ShiftLeft:'down',ShiftRight:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'forward',KeyW:'forward',ArrowDown:'back',KeyS:'back'};if(m[e.code])H.keys[m[e.code]]=false});
  }
- function enter(){if(H.active)return;H.active=true;G.state='heli';H.v=0;H.y=H.group.position.y;H.yaw=H.group.rotation.y;H.group.visible=true;G.player.m.group.visible=false;CHAR.reset&&CHAR.reset();H.buttons.forEach(b=>b.style.display='block');$('action').style.display='none';toast('হেলিকপ্টার চালু হয়েছে — UP ধরে উড়ুন');}
+ function enter(){if(H.active)return;H.active=true;G.state='heli';H.v=0;H.fwd=0;H.y=H.group.position.y;H.yaw=H.group.rotation.y;H.group.visible=true;G.player.m.group.visible=false;CHAR.reset&&CHAR.reset();H.buttons.forEach(b=>b.style.display='block');$('action').style.display='none';toast('হেলিকপ্টার চালু হয়েছে — UP ধরে উড়ুন');}
  function leave(){if(!H.active)return;H.active=false;G.state='drive';H.keys={};H.buttons.forEach(b=>b.style.display='none');H.group.position.y=H.y;G.player.place(H.group.position.x+5,H.group.position.z,H.yaw);G.player.m.group.visible=true;G.camSnap=true;toast('হেলিকপ্টার থেকে নেমেছেন')}
  function update(dt){if(!H.group)return;H.main.rotation.y+=dt*(H.active?32:0);H.tail.rotation.x+=dt*(H.active?38:0);if(!H.active)return;
-  const k=H.keys;H.v=clamp(H.v+((k.up?13:0)-(k.down?15:0))*dt,-4,13);H.y+=H.v*dt;H.y=Math.max(groundH(H.group.position.x,H.group.position.z)+.15,H.y);
-  H.yaw+=((k.right?1:0)-(k.left?1:0))*dt*1.1;H.pitch=lerp(H.pitch,((k.forward?1:0)-(k.back?1:0))*.22,Math.min(1,dt*3));H.roll=lerp(H.roll,((k.left?1:0)-(k.right?1:0))*.25,Math.min(1,dt*3));
-  H.group.rotation.set(H.pitch,H.yaw,H.roll,'YXZ');H.group.position.y=H.y;const speed=H.v>1?H.v:0;H.group.position.x+=Math.sin(H.yaw)*speed*dt;H.group.position.z+=Math.cos(H.yaw)*speed*dt;
+  const k=H.keys;
+  H.v=lerp(H.v,k.up?5.5:k.down?-4.5:0,Math.min(1,dt*1.8));
+  H.y+=H.v*dt;const floor=groundH(H.group.position.x,H.group.position.z)+.15;
+  H.y=Math.max(floor,H.y);if(H.y<=floor&&H.v<0)H.v=0;
+  H.yaw+=((k.right?1:0)-(k.left?1:0))*dt*1.25;
+  H.fwd=lerp(H.fwd,k.forward?9:k.back?-5:0,Math.min(1,dt*1.4));
+  H.pitch=lerp(H.pitch,k.forward?-.2:k.back?.15:0,Math.min(1,dt*2));
+  H.roll=lerp(H.roll,((k.left?1:0)-(k.right?1:0))*.2,Math.min(1,dt*3));
+  H.group.rotation.set(H.pitch,H.yaw,H.roll,'YXZ');H.group.position.y=H.y;
+  H.group.position.x+=Math.sin(H.yaw)*H.fwd*dt;H.group.position.z+=Math.cos(H.yaw)*H.fwd*dt;
   camera.position.lerp(new THREE.Vector3(H.group.position.x-Math.sin(H.yaw)*12,H.y+6,H.group.position.z-Math.cos(H.yaw)*12),Math.min(1,dt*3));camera.lookAt(H.group.position.x,H.y+1,H.group.position.z);camera.fov=68;camera.updateProjectionMatrix();
  }
  return {init,enter,leave,update};
