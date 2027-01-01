@@ -1402,7 +1402,7 @@ const HELI=(()=>{
   H.roll=lerp(H.roll,((k.left?1:0)-(k.right?1:0))*.2,Math.min(1,dt*3));
   H.group.rotation.set(H.pitch,H.yaw,H.roll,'YXZ');H.group.position.y=H.y;
   H.group.position.x+=Math.sin(H.yaw)*H.fwd*dt;H.group.position.z+=Math.cos(H.yaw)*H.fwd*dt;
-  camera.position.lerp(new THREE.Vector3(H.group.position.x-Math.sin(H.yaw)*12,H.y+6,H.group.position.z-Math.cos(H.yaw)*12),Math.min(1,dt*3));camera.lookAt(H.group.position.x,H.y+1,H.group.position.z);camera.fov=68;camera.updateProjectionMatrix();
+  const camHeight=Math.max(9,Math.min(24,(H.y-floor)*.22+9));camera.near=.5;camera.far=5000;scene.fog.near=260;scene.fog.far=2200;camera.position.lerp(new THREE.Vector3(H.group.position.x-Math.sin(H.yaw)*18,H.y+camHeight,H.group.position.z-Math.cos(H.yaw)*18),1-Math.exp(-dt*4));camera.lookAt(H.group.position.x,H.y+1.5,H.group.position.z);camera.fov=66;camera.updateProjectionMatrix();
  }
  return {init,enter,leave,update};
 })();
