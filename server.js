@@ -68,7 +68,7 @@ async function authRoute(req,res,url) {
       const b=await readBody(req);
       const email=String(b.email||'').trim().toLowerCase();
       const password=String(b.password||'');
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length>254) return json(res,400,{error:'Enter a valid email address.'});
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254) return json(res,400,{error:'Enter a valid email address.'});
       if (password.length<8 || password.length>128) return json(res,400,{error:'Password must be 8 to 128 characters.'});
       let player;
       if (url.endsWith('/register')) {
