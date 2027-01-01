@@ -55,12 +55,24 @@ wss.on('connection', ws => {
       if (m.create && r) return send(ws, { t: 'error', msg: 'That room code is already taken.' });
       if (!m.create && !r) return send(ws, { t: 'error', msg: 'No room with that code.' });
       if (!r) { if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', msg: 'Server is full.' });
-        r = { public: m.public !== false, members: new Map(), host: ws.id }; rooms.set(code, r); }
+        r = { public: m.public !== false, members: new Map(), host: ws.id, env: { time: 'cycle', wx: 'auto', weather: 'clear', hour: 10 } }; rooms.set(code, r); }
       if (r.members.size >= MAX_PER_ROOM) return send(ws, { t: 'error', msg: 'That room is full.' });
       ws.room = code; ws.name = cleanName(m.name); r.members.set(ws.id, ws);
-      return send(ws, { t: 'joined', id: ws.id, code, host: r.host });
+      return send(ws, { t: 'joined', id: ws.id, code, host: r.host, env: r.env });
     }
     if (m.t === 's' && ws.room && m.s && typeof m.s === 'object') { ws.state = m.s; ws.name = cleanName(m.s.n); }
+    if (m.t === 'env' && ws.room && m.env && typeof m.env === 'object') {
+      const r = rooms.get(ws.room);
+      if (r) {
+        const e = m.env, validTime = ['cycle', 'day', 'sunset', 'night'], validWx = ['auto', 'clear', 'rain', 'fog'];
+        r.env = {
+          time: validTime.includes(e.time) ? e.time : (r.env?.time || 'cycle'),
+          wx: validWx.includes(e.wx) ? e.wx : (r.env?.wx || 'auto'),
+          weather: ['clear', 'rain', 'fog'].includes(e.weather) ? e.weather : (r.env?.weather || 'clear'),
+          hour: Number.isFinite(e.hour) ? ((e.hour % 24) + 24) % 24 : (r.env?.hour ?? 10)
+        };
+      }
+    }
     if (m.t === 'leave') leave(ws);
   });
 });
@@ -69,7 +81,7 @@ setInterval(() => { // relay positions about 15 times a second
   for (const r of rooms.values()) {
     const all = {};
     for (const [id, c] of r.members) if (c.state) all[id] = c.state;
-    for (const c of r.members.values()) send(c, { t: 'peers', host: r.host, all });
+    for (const c of r.members.values()) send(c, { t: 'peers', host: r.host, all, env: r.env });
   }
 }, 66);
 setInterval(() => { for (const ws of wss.clients) ws.budget = 60; }, 1000);
