@@ -97,12 +97,37 @@ body.onfoot #wheel,body.onfoot #speedo,body.onfoot #hand,body.onfoot #nitro,body
 body.onfoot #arrows{display:flex!important}
 #menuVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}
 #menu::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(6,8,14,.75),rgba(6,8,14,.3) 45%,transparent 75%)}
+
+#authGate{position:fixed;inset:0;z-index:999999;background:radial-gradient(ellipse at top,#202a40,#080b12 72%);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Arial,sans-serif;touch-action:auto;overflow:auto}
+#authGate[hidden]{display:none!important}
+.authCard{width:min(100%,390px);background:#111827;border:1px solid #344158;border-radius:20px;padding:25px;box-shadow:0 22px 70px #0009}
+.authBrand{text-align:center;font-size:27px;font-weight:900;letter-spacing:1px;margin-bottom:5px}.authBrand b{color:#ff493c}
+.authSub{text-align:center;color:#aab5c8;font-size:13px;margin-bottom:22px}
+.authTabs{display:flex;gap:8px;margin-bottom:18px}.authTabs button{flex:1;border:1px solid #3a465c;background:#1d293b;color:#fff;padding:11px;border-radius:9px;font-weight:700}.authTabs button.active{background:#e63d32;border-color:#e63d32}
+.authField{display:block;color:#cbd5e1;font-size:13px;margin:12px 0 6px}.authInput{width:100%;padding:13px;border-radius:9px;border:1px solid #3b4659;background:#0b1220;color:#fff;font-size:16px;outline:none;user-select:text;-webkit-user-select:text}.authInput:focus{border-color:#ff594d}
+#authSubmit{width:100%;margin-top:19px;padding:14px;border:0;border-radius:10px;background:#ff493c;color:white;font-size:16px;font-weight:800}
+#authMessage{min-height:20px;margin-top:12px;color:#ffc0ba;text-align:center;font-size:13px}.authSmall{color:#93a1b7;font-size:11px;text-align:center;margin-top:15px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0a0d14">
 </head>
 <body>
+<div id="authGate">
+  <div class="authCard">
+    <div class="authBrand">RAFI <b>REAL DRIVE</b></div>
+    <div class="authSub">Create your player account to enter the game</div>
+    <div class="authTabs"><button type="button" id="authLoginTab" class="active">Login</button><button type="button" id="authRegisterTab">Register</button></div>
+    <form id="authForm">
+      <div id="authNameWrap" hidden><label class="authField" for="authName">Player name</label><input class="authInput" id="authName" maxlength="24" autocomplete="nickname" placeholder="Your name"></div>
+      <label class="authField" for="authEmail">Email</label><input class="authInput" id="authEmail" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com">
+      <label class="authField" for="authPassword">Password</label><input class="authInput" id="authPassword" type="password" minlength="8" maxlength="128" autocomplete="current-password" required placeholder="At least 8 characters">
+      <button id="authSubmit" type="submit">Login and Play</button>
+      <div id="authMessage" role="status"></div>
+    </form>
+    <div class="authSmall">Your password is securely hashed and never shown to other players.</div>
+  </div>
+</div>
 <div id="app">
 <canvas id="gl"></canvas>
 <div id="loading"><h1>RAFI <b>REAL DRIVE</b></h1><div class="mut">TRADER RAFI</div><div id="loadtxt">Building the city…</div></div>
@@ -2191,6 +2216,23 @@ setTimeout(boot,60);
 const sync=()=>{if(m.classList.contains('on')){if(v.src)v.play().catch(()=>{})}else v.pause()};
 fetch(v.canPlayType('video/mp4; codecs="avc1.42E01E"')?'/menu.mp4':'/menu.webm').then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.src=URL.createObjectURL(b);sync()}).catch(()=>{});
 new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:['class']});addEventListener('pointerdown',sync)})();
+</script>
+<script>
+(()=> {
+ const gate=document.getElementById('authGate'), form=document.getElementById('authForm'), nameWrap=document.getElementById('authNameWrap');
+ const loginTab=document.getElementById('authLoginTab'), registerTab=document.getElementById('authRegisterTab');
+ const submit=document.getElementById('authSubmit'), message=document.getElementById('authMessage'), pass=document.getElementById('authPassword');
+ let mode='login', busy=false;
+ function setMode(next){mode=next;loginTab.classList.toggle('active',mode==='login');registerTab.classList.toggle('active',mode==='register');nameWrap.hidden=mode!=='register';submit.textContent=mode==='login'?'Login and Play':'Create Account';pass.autocomplete=mode==='login'?'current-password':'new-password';message.textContent='';}
+ loginTab.addEventListener('click',()=>setMode('login'));registerTab.addEventListener('click',()=>setMode('register'));
+ async function check(){try{const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(d.authenticated){gate.hidden=true;return true;}gate.hidden=false;return false;}catch(e){gate.hidden=false;message.textContent='Cannot connect. Check your internet and try again.';return false;}}
+ form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;message.textContent='Please wait…';
+ try{const r=await fetch('/api/auth/'+mode,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('authName').value,email:document.getElementById('authEmail').value,password:pass.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');gate.hidden=true;pass.value='';}
+ catch(err){message.textContent=err.message||'Could not sign in.';}
+ finally{busy=false;submit.disabled=false;}
+ });
+ check();
+})();
 </script>
 </body>
 </html>
