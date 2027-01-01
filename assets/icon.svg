@@ -1,17 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101a2c"/><stop offset="1" stop-color="#05080f"/></linearGradient>
- <linearGradient id="car" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff17a"/><stop offset=".5" stop-color="#ffb52e"/><stop offset="1" stop-color="#ef5b22"/></linearGradient>
- <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bdefff"/><stop offset="1" stop-color="#397b9b"/></linearGradient>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#102c55"/><stop offset=".55" stop-color="#070d1b"/><stop offset="1" stop-color="#020409"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#75caff"/><stop offset=".35" stop-color="#0879e8"/><stop offset="1" stop-color="#031c52"/></linearGradient>
+ <linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#aeb8c7"/><stop offset="1" stop-color="#4c5666"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff665b"/><stop offset="1" stop-color="#c90020"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5"/></filter>
 </defs>
-<rect width="1024" height="1024" rx="210" fill="url(#bg)"/>
-<path d="M130 680h764" stroke="#263c59" stroke-width="14" stroke-linecap="round"/>
-<path d="M172 622l52-118q17-37 60-48l143-34q41-10 78 9l115 59 127 21q40 7 60 41l34 70v70H172z" fill="url(#car)" stroke="#fff0b2" stroke-width="12" stroke-linejoin="round"/>
-<path d="M338 468l112-28q27-7 52 6l88 49H305z" fill="url(#glass)" stroke="#17283c" stroke-width="12" stroke-linejoin="round"/>
-<path d="M617 500l92 15q25 4 39 27l15 27H617z" fill="url(#glass)" stroke="#17283c" stroke-width="12" stroke-linejoin="round"/>
-<path d="M180 625h92m500 0h101" stroke="#fff7d2" stroke-width="20" stroke-linecap="round"/>
-<circle cx="330" cy="692" r="72" fill="#070b13" stroke="#b9c8d8" stroke-width="16"/><circle cx="330" cy="692" r="29" fill="#71869b"/>
-<circle cx="720" cy="692" r="72" fill="#070b13" stroke="#b9c8d8" stroke-width="16"/><circle cx="720" cy="692" r="29" fill="#71869b"/>
-<text x="512" y="835" text-anchor="middle" font-family="Arial,sans-serif" font-size="92" font-weight="900" letter-spacing="4" fill="#ffffff">M CITY</text>
-<text x="512" y="915" text-anchor="middle" font-family="Arial,sans-serif" font-size="62" font-weight="800" letter-spacing="13" fill="#ffbd43">DRIVE</text>
+<rect width="512" height="512" rx="70" fill="url(#bg)"/>
+<circle cx="256" cy="240" r="224" fill="none" stroke="#f22b32" stroke-width="8"/>
+<circle cx="256" cy="240" r="214" fill="none" stroke="#d8e4f4" stroke-width="2" opacity=".8"/>
+<!-- city skyline -->
+<g fill="#142d4d" stroke="#4e83b9" stroke-width="2">
+ <path d="M26 275V170h42v105zm48 0V130h48v145zm54 0V190h33v85zm39 0V105h47v170zm53 0V154h34v121zm42 0V70h48v205zm54 0V166h38v109zm44 0V126h46v149zm52 0V185h30v90z"/>
+</g>
+<g fill="#ffe7a0" opacity=".8"><path d="M86 146h8v8h-8zm15 0h8v8h-8zm-15 18h8v8h-8zm15 0h8v8h-8zm65-39h8v8h-8zm16 0h8v8h-8zm-16 19h8v8h-8zm16 0h8v8h-8zm92-56h8v8h-8zm16 0h8v8h-8zm-16 19h8v8h-8zm16 0h8v8h-8z"/></g>
+<!-- helicopter -->
+<g fill="#101a2a" stroke="#b9d9ff" stroke-width="2"><path d="M337 120q24-19 48-4l18 13-8 13h-52l-17-10z"/><path d="M363 116l-2-12h-4l-2 14m-28 2h-26m34-4h-54" fill="none" stroke-width="4"/><path d="M380 136l23 8 18-5-15 12-29-4" /></g>
+<path d="M370 141l-27 56 55-56" fill="#d8edff" opacity=".15"/>
+<!-- road -->
+<path d="M0 280h512v142H0z" fill="#080d17"/><path d="M0 320h512" stroke="#8ba5c6" stroke-width="3" opacity=".5"/>
+<path d="M0 405h512" stroke="#f4f7ff" stroke-width="2" opacity=".3"/>
+<!-- sports coupe silhouette -->
+<ellipse cx="260" cy="315" rx="188" ry="25" fill="#000" opacity=".8"/>
+<path d="M76 299l28-34 72-18 49-43q19-17 49-17h68q24 0 43 19l43 45 32 14 12 34-17 17H89z" fill="url(#blue)" stroke="#b7dfff" stroke-width="4"/>
+<path d="M204 244l38-39q13-11 32-11h59q19 0 34 15l32 35z" fill="#07162c" stroke="#6da6df" stroke-width="3"/>
+<path d="M270 198l-7 45m75-42 19 42" stroke="#8dbde9" stroke-width="3"/>
+<path d="M83 285l61-7 7 16-70 5zm299-2 78 7 9 12-84-5z" fill="#e8f6ff"/>
+<path d="M100 301h320" stroke="#f4f8ff" stroke-width="4" opacity=".55"/>
+<g fill="#05080e" stroke="#8ea7c6" stroke-width="5"><circle cx="157" cy="315" r="31"/><circle cx="390" cy="315" r="31"/></g>
+<g fill="none" stroke="#c4d1e2" stroke-width="4"><circle cx="157" cy="315" r="17"/><circle cx="390" cy="315" r="17"/><path d="M157 298v34m-17-17h34m199-17v34m-17-17h34"/></g>
+<!-- badge title -->
+<path d="M25 365h462v105H25z" fill="#03060c" stroke="#e42b34" stroke-width="5"/>
+<text x="256" y="415" text-anchor="middle" font-family="Arial,sans-serif" font-size="53" font-weight="900" font-style="italic" fill="url(#silver)" stroke="#10151e" stroke-width="2">M CITY</text>
+<text x="256" y="461" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="900" font-style="italic" letter-spacing="2" fill="url(#red)">DRIVE</text>
+<path d="M54 479h404" stroke="#e9edf5" stroke-width="2" opacity=".8"/>
+<text x="256" y="498" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" letter-spacing="3" fill="#dce5f1">DRIVE • EXPLORE • ENJOY</text>
 </svg>
