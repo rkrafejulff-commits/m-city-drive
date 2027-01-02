@@ -1379,6 +1379,21 @@ const HELI=(()=>{
   const lamp=new THREE.PointLight(0xffd43b,2,35);lamp.position.set(0,7,0);pad.add(lamp);
   box(5,.035,.28,mat(0xffd43b,0),0,.06,0,pad);box(.28,.035,5,mat(0xffd43b,0),0,.06,0,pad);
   const g=new THREE.Group();g.position.set(x,ground+1.12,z);scene.add(g);H.group=g;
+  /* Load the uploaded GLB as the helicopter body. Keep the original procedural
+     helicopter visible until the GLB has loaded successfully, so failures fall back safely. */
+  new THREE.GLTFLoader().load('./helicopter_space_ship.glb',res=>{
+   const model=res.scene;
+   model.updateMatrixWorld(true);
+   const bounds=new THREE.Box3().setFromObject(model);
+   const size=bounds.getSize(new THREE.Vector3());
+   const center=bounds.getCenter(new THREE.Vector3());
+   const longest=Math.max(size.x,size.y,size.z)||1;
+   model.scale.setScalar(11.5/longest);
+   model.position.set(-center.x*model.scale.x,-center.y*model.scale.y,-center.z*model.scale.z);
+   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+   g.add(model);
+   g.children.forEach(o=>{if(o!==model)o.visible=false;});
+  },undefined,err=>console.warn('Helicopter GLB could not load; keeping original helicopter.',err));
   const body=mat(0x26313a,.48),lower=mat(0x17232b,.62),glass=mat(0x102b3a,.78),metal=mat(0x87939a,.82),red=mat(0xb51f2b,.38),rotorMat=mat(0x111820,.72),rubber=mat(0x111315,.08),light=mat(0xe8edf0,.12);
   ball(1.12,.86,2.45,body,0,0,0,g);ball(.92,.67,1.42,body,0,.12,1.55,g);ball(.86,.56,1.12,glass,0,.35,1.72,g);
   ball(.88,.18,1.42,lower,0,-.55,.25,g);ball(.68,.28,.8,body,0,.55,-1.45,g);
