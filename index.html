@@ -2273,9 +2273,23 @@ function frame(now){
   HELI.update(dt);
   CHAR.ui();if(G.state!=='drive')HOUSE.update();if(G.state!=='drive')WANTED.update(0);VEG.update(dt,camera,ENV.rain);if(window.VILLAGE)VILLAGE.tick(dt);renderer.render(scene,camera);
 }
+function loadAirportModel(){
+  new THREE.GLTFLoader().load('./airport_optimized_under_25mb.glb',res=>{
+    const model=res.scene;
+    model.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(model);
+    const center=bounds.getCenter(new THREE.Vector3());
+    const min=bounds.min;
+    model.scale.setScalar(.12);
+    model.position.set(900-center.x*.12,-min.y*.12,474-center.z*.12);
+    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+    scene.add(model);
+    console.info('Airport model loaded');
+  },undefined,err=>console.warn('Airport model could not load',err));
+}
 function boot(){
   try{
-    buildWorld();buildMap();initPeds();setPlayerCar();initControls();initUI();HELI.init();applyQuality();
+    buildWorld();loadAirportModel();buildMap();initPeds();setPlayerCar();initControls();initUI();HELI.init();applyQuality();
     const m=/^#room-([A-Za-z0-9]{1,8})$/.exec(location.hash);
     $('loading').style.display='none';goMenu();
     if(window.RRD_SERVER_BUILD&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
