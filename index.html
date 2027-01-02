@@ -1371,7 +1371,7 @@ const HELI=(()=>{
  function ball(rx,ry,rz,m,x,y,z,parent){const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),m);o.scale.set(rx,ry,rz);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
  function cyl(r,h,m,x,y,z,parent,rot){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),m);o.position.set(x,y,z);if(rot)o.rotation.set(...rot);parent.add(o);return o}
  function init(){
-  const x=805,z=480,ground=groundH(x,z)||0;H.y=ground;
+  const x=792,z=474,ground=groundH(x,z)||0;H.y=ground;
   const pad=new THREE.Group();pad.position.set(x,ground+.025,z);scene.add(pad);H.pad=pad;
   const slab=new THREE.Mesh(new THREE.CircleGeometry(9,48),new THREE.MeshStandardMaterial({color:0x343c45,roughness:.9}));slab.rotation.x=-Math.PI/2;pad.add(slab);
   const ring=new THREE.Mesh(new THREE.RingGeometry(7.6,7.9,48),new THREE.MeshBasicMaterial({color:0xffd43b,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;pad.add(ring);
