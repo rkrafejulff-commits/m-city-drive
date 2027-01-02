@@ -2273,9 +2273,26 @@ function frame(now){
   HELI.update(dt);
   CHAR.ui();if(G.state!=='drive')HOUSE.update();if(G.state!=='drive')WANTED.update(0);VEG.update(dt,camera,ENV.rain);if(window.VILLAGE)VILLAGE.tick(dt);renderer.render(scene,camera);
 }
+/* ===== airport model: additive load, leaves existing city and helicopter logic intact ===== */
+function loadAirportModel(){
+  const loader=new THREE.GLTFLoader();
+  loader.load('./airport_optimized_under_25mb.glb',res=>{
+    const model=res.scene;
+    model.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(model);
+    const center=bounds.getCenter(new THREE.Vector3());
+    const scale=.25;
+    const x=792,z=474,ground=groundH(x,z)||0;
+    model.scale.setScalar(scale);
+    model.position.set(x-center.x*scale,ground-bounds.min.y*scale,z-center.z*scale);
+    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+    scene.add(model);
+    console.info('Airport model loaded.');
+  },undefined,err=>console.warn('Airport model could not load; the rest of the game is unchanged.',err));
+}
 function boot(){
   try{
-    buildWorld();buildMap();initPeds();setPlayerCar();initControls();initUI();HELI.init();applyQuality();
+    buildWorld();buildMap();initPeds();setPlayerCar();initControls();initUI();HELI.init();loadAirportModel();applyQuality();
     const m=/^#room-([A-Za-z0-9]{1,8})$/.exec(location.hash);
     $('loading').style.display='none';goMenu();
     if(window.RRD_SERVER_BUILD&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
