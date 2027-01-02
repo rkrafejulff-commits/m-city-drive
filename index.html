@@ -2292,7 +2292,7 @@ function loadAirportModel(){
 }
 function boot(){
   try{
-    buildWorld();buildMap();initPeds();setPlayerCar();initControls();initUI();HELI.init();loadAirportModel();applyQuality();
+    buildWorld();buildMap();initPeds();setPlayerCar();initControls();initUI();HELI.init();applyQuality();
     const m=/^#room-([A-Za-z0-9]{1,8})$/.exec(location.hash);
     $('loading').style.display='none';goMenu();
     if(window.RRD_SERVER_BUILD&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
